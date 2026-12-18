@@ -1,0 +1,36 @@
+services:
+  palworld-server:
+    # https://github.com/pocketpairjp/palworld-dedicated-server-docker/pkgs/container/palserver
+    image: ghcr.io/pocketpairjp/palserver:v1.0.5.102999
+
+    entrypoint: /pal/helper.sh
+
+    # https://tech.palworldgame.com/settings-and-operation/arguments
+    command:
+      - -port=8211
+      - -useperfthreads
+      - -NoAsyncLoadingThread
+      - -UseMultithreadForDS
+
+    ports:
+      - "8211:8211/udp"
+
+    volumes:
+      - ./helper.sh:/pal/helper.sh:ro
+      - ./Saved:/pal/Package/Pal/Saved
+    
+    networks:
+      - game
+
+    depends_on:
+      - playit
+
+  playit:
+    image: ghcr.io/playit-cloud/playit-agent:1.0
+    networks:
+      - game
+    environment:
+    - SECRET_KEY=${PLAYIT_SECRET_KEY}
+
+networks:
+  game:
